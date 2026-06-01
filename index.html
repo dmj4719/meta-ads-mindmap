@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meta広告 商談単価改善マインドマップ</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/markmap-view@0.15"></script>
+<script src="https://cdn.jsdelivr.net/npm/markmap-lib@0.15"></script>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: 'Noto Sans JP', sans-serif; }
+  #mindmap { width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<svg id="mindmap"></svg>
+<script>
+const md = `
+# 商談単価
+
+## 商談単価が良い
+
+### リード単価良い
+- 戦略/CRがマッチしている
+  - 疲弊防止のためCRを展開
+- 成約の発生有無を確認
+
+### リード単価悪い
+- リードの品質確認
+  - 意図したターゲットが獲得できている
+    - 下部のCPMとCTR分析を実施
+  - 意図したターゲットが獲得できていない
+    - 自分ごと化文言を追加
+      - バナー内に○○の方へなどを追加
+      - フォーム内に○○の方へなどを追加
+      - LP内に○○の方へなどを追加
+      - Metaメインテキスト内に○○の方へなどを追加
+
+## 商談単価が悪い
+
+### リード単価良い
+
+#### 架電状況の確認
+- 商談獲得状況は最新か？
+- 資料請求後、15分以内の架電ができているか？
+- 不通のリードに対して追い架電はできているか？
+
+#### 自動送付メールの確認
+- 興味関心を引き上げられる件名になっているか？
+- スクリプトにベネフィットは入っているか？
+- スクリプトの日程調整リンクにミスはないか？
+
+#### ステップ配信の実装
+- リードから3通ほどのステップ配信の実装(すべてに日程調整リンクを実装)
+
+#### SMS送付の実装
+- 不通の方に対してSMSでも日程調整リンク送付(送付原価がかかるので注意)
+
+#### リードの品質確認
+- 入力内容は網羅的に記載されているか
+- 会社名/名前で調べて意図するターゲットを獲得できているか？
+
+#### 架電スクリプト確認
+- 30秒で話を聞きたいと思わせられるスクリプトになっているか？
+
+### リード単価悪い
+
+#### 広告KPIを見る
+
+##### CPMとCTR
+
+###### ①CPM○ CTR○
+- Meta(媒体)からも顧客からも良い評価
+  - 同訴求でビジュアル展開(疲弊防止)
+  - 同ビジュアルで訴求展開(疲弊防止)
+
+###### ②CPM○ CTR✕
+- Meta(媒体)からの評価は良く顧客からは悪い評価
+  - 同ビジュアルで訴求展開（①に近づける）
+    - ①③の訴求があれば踏襲
+
+###### ③CPM✕ CTR○
+- Meta(媒体)からの評価は悪く顧客からは良い評価
+  - 同訴求でビジュアル展開（①に近づける）
+    - ①②のビジュアルがあれば踏襲
+
+###### ④CPM✕ CTR✕
+- Meta(媒体)からも顧客からも悪い評価
+  - 広告停止検討
+  - 訴求とビジュアルを大きく変更（①に近づける）
+
+##### CVR
+
+- CVR高い
+  - CPM安い(○)
+    - 予算を上げて表示回数を増やす
+  - CPM高い(✕)
+    - CPM分析に戻り対策してから予算を上げて表示回数を増やす
+- CVR低い
+  - インスタントフォーム
+    - 表紙（あいさつ）を追加
+    - 質問数を減らす
+    - 自由記述を選択式に変更
+    - 質問順序の見直し
+    - フレキシブルフォーム設定のオフを確認
+  - LP
+    - 直帰率が高い
+      - FVとバナーの訴求・デザインを一致させる
+      - 表示速度を確認し遅ければ画像の圧縮などを検討
+      - スマホ表示崩れが起きていたらレスポンシブ修正
+    - フォーム到達率が低い
+      - CTAの追加
+      - 追従CTAの追加
+      - 離脱POPを追加
+    - フォーム到達率が高い
+      - フォームのタイトル変更（10秒簡単、無料など）
+      - 資料の1枚目画像を差し込み（リッチ化）
+      - ベネフィットの再提示
+      - 特典、ホワイトペーパーの追加
+      - チャットボットの追加
+
+##### フリークエンシー
+
+- 高い
+  - CRの入れ替え
+  - オーディエンス拡大（興味関心内容の見直し）
+  - ノンタゲの開始
+  - 既存CVユーザー、成約ユーザーの除外
+- 低い
+  - CPM CTR分析に戻る
+`;
+
+const { Transformer } = markmap;
+const transformer = new Transformer();
+const { root } = transformer.transform(md);
+
+const { Markmap } = markmap;
+const mm = Markmap.create('#mindmap', {
+  autoFit: true,
+  duration: 300,
+  maxWidth: 500,
+  initialExpandLevel: 2,
+  paddingX: 20,
+  spacingVertical: 12,
+  color: (node) => {
+    const depth = node.state?.depth || 0;
+    const colors = ['#e74c3c','#3498db','#27ae60','#f39c12','#9b59b6','#1abc9c','#e67e22'];
+    return colors[depth % colors.length] || '#333';
+  }
+}, root);
+
+window.addEventListener('resize', () => mm.fit());
+</script>
+</body>
+</html>
